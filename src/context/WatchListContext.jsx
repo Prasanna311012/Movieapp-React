@@ -1,0 +1,31 @@
+import {createContext, useEffect, useState } from "react";
+
+export const WatchListContext=createContext()
+
+export const WatchListProvider=({children})=>{
+    const [watchlist,setWatchlist]=useState([])
+    const [genreList,setGenreList]=useState([])
+     useEffect(()=>{
+            let url=`https://api.themoviedb.org/3/genre/movie/list?api_key=6564b334b1acc5df1ce92cad37139d61`
+    
+            fetch(url)
+            .then((response)=>response.json())
+            .then((data)=>setGenreList(data.genres || []))
+        },[])
+
+    const tooglewatchlist=(movie)=>{
+        const index=watchlist.findIndex((m)=>m.id==movie.id)
+        if(index==-1){
+            setWatchlist([...watchlist,movie])
+        }
+        else{
+            setWatchlist([...watchlist.slice(0,index),...watchlist.slice(index+1)])
+        }
+    }
+console.log("watchlist",watchlist);
+    return(
+    <WatchListContext.Provider value={{watchlist,tooglewatchlist,genreList}}>
+        {children}
+    </WatchListContext.Provider>
+    )
+}
